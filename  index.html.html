@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>李哲銓 專業房仲 · 萬能房產計算機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2B39;
+    --ink-soft:#4A5A68;
+    --paper:#F6F4EF;
+    --card:#FFFFFF;
+    --line:#E4DFD4;
+    --accent:#B8862F;
+    --accent-dark:#8C6522;
+    --accent-soft:#F3E7CE;
+    --good:#2F6B4F;
+    --bad:#B23A2E;
+    --line-brand:#06C755;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans TC',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:'Noto Serif TC',serif;}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 100px;}
+
+  /* Header */
+  header.top{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-bottom:18px;}
+  .seal{
+    flex:none;width:56px;height:56px;border-radius:10px;
+    background:linear-gradient(155deg,#C23B33,#8E241D);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);
+    position:relative;
+  }
+  .seal span{font-family:'Noto Serif TC',serif;font-weight:900;color:#F6E9C9;font-size:26px;transform:rotate(-4deg);}
+  .brand-title{font-size:20px;font-weight:700;line-height:1.3;}
+  .brand-sub{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+
+  /* Nav */
+  nav.tabs{
+    display:flex;gap:6px;overflow-x:auto;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:6px;margin-bottom:18px;-webkit-overflow-scrolling:touch;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button{
+    flex:none;appearance:none;border:none;background:transparent;
+    padding:10px 14px;border-radius:10px;font-family:'Noto Sans TC',sans-serif;
+    font-size:14px;font-weight:500;color:var(--ink-soft);cursor:pointer;
+    white-space:nowrap;transition:.15s;
+  }
+  nav.tabs button.active{background:var(--accent);color:#fff;font-weight:700;}
+  nav.tabs button:hover:not(.active){background:var(--accent-soft);color:var(--ink);}
+
+  /* Panels & cards */
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .2s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;}
+  .card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;}
+  .card-bar{width:4px;height:20px;background:var(--accent);border-radius:2px;}
+  .card h2{margin:0;font-size:19px;}
+  .card .desc{font-size:13px;color:var(--ink-soft);margin:2px 0 18px 14px;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+
+  label.field{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:var(--ink);}
+  label.field .unit{color:var(--ink-soft);font-weight:400;font-size:12px;}
+  input[type=text],input[type=number]{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    font-size:15px;font-family:'Noto Sans TC',sans-serif;background:#FCFBF8;color:var(--ink);
+  }
+  input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);}
+  select{
+    width:100%;padding:10px 8px;border:1px solid var(--line);border-radius:10px;
+    background:#FCFBF8;font-size:14px;color:var(--ink);
+  }
+  .field-block{margin-bottom:16px;}
+  .date-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+  .segmented{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);}
+  .segmented button{
+    flex:1;border:none;background:#FCFBF8;padding:11px 8px;font-size:13px;font-weight:500;
+    color:var(--ink-soft);cursor:pointer;border-right:1px solid var(--line);
+  }
+  .segmented button:last-child{border-right:none;}
+  .segmented button.active{background:var(--accent);color:#fff;font-weight:700;}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--accent-soft);
+    border:1px dashed var(--accent);border-radius:10px;padding:12px 14px;margin:14px 0;}
+  .toggle-row .t-title{font-size:14px;font-weight:700;}
+  .toggle-row .t-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .switch{position:relative;width:44px;height:24px;flex:none;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:#D8D2C4;border-radius:24px;cursor:pointer;transition:.15s;}
+  .slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;}
+  input:checked + .slider{background:var(--good);}
+  input:checked + .slider:before{transform:translateX(20px);}
+
+  .hint-box{background:#F1F6F2;border:1px solid #cfe3d4;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#2F5240;margin:10px 0 16px;}
+  .note-box{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--accent-dark);margin-bottom:16px;line-height:1.6;}
+
+  .result-hero{background:linear-gradient(155deg,var(--accent),var(--accent-dark));border-radius:14px;padding:20px 22px;color:#fff;margin-bottom:14px;}
+  .result-hero .r-label{font-size:13px;opacity:.9;margin-bottom:6px;}
+  .result-hero .r-value{font-size:32px;font-weight:900;font-family:'Noto Serif TC',serif;}
+  .result-hero .r-value small{font-size:16px;font-weight:500;margin-left:4px;}
+
+  .detail-list{background:#FCFBF8;border:1px solid var(--line);border-radius:12px;padding:6px 16px;}
+  .detail-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;}
+  .detail-row:last-child{border-bottom:none;}
+  .detail-row.total{font-weight:700;color:var(--bad);}
+  .detail-row .k{color:var(--ink-soft);}
+  .detail-row .v{font-weight:600;}
+
+  .conv-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;}
+  .conv-arrow{font-size:22px;color:var(--accent);}
+  @media(max-width:640px){.conv-grid{grid-template-columns:1fr;}.conv-arrow{transform:rotate(90deg);justify-self:center;}}
+
+  .btn-primary{width:100%;background:var(--ink);color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif;}
+  .btn-primary:hover{background:#0f1a24;}
+
+  /* footer bar */
+  .footbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);
+    display:flex;gap:10px;padding:10px 16px;z-index:20;}
+  .footbar a{flex:1;text-align:center;padding:12px;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;}
+  .btn-line{background:var(--line-brand);color:#fff;}
+  .btn-call{background:var(--ink);color:#fff;}
+  .site-foot{text-align:center;font-size:12px;color:var(--ink-soft);margin:24px 0 10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="seal"><span>李</span></div>
+    <div>
+      <div class="brand-title">李哲銓 專業房仲 · 萬能房產計算機</div>
+      <div class="brand-sub">房地合一稅・購屋能力・房貸・雜費・坪數・車位・賣方實拿，一站算清楚</div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabNav">
+    <button data-tab="tax" class="active">房地合一</button>
+    <button data-tab="afford">購屋能力</button>
+    <button data-tab="mortgage">房貸試算</button>
+    <button data-tab="fees">買賣雜費</button>
+    <button data-tab="convert">坪數換算</button>
+    <button data-tab="parking">車位拆算</button>
+    <button data-tab="seller">賣方實拿速算</button>
+  </nav>
+
+  <!-- ========== 1. 房地合一稅 ========== -->
+  <section class="panel active" id="panel-tax">
+    <div class="card">
+      <div class="card-head"><div class="card-bar"></div><h2>房地合一稅</h2></div>
+      <div class="desc">計算個人房地合一稅（僅供參考，實際以國稅局核定為準）</div>
+
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">賣出總價 <span class="unit">萬</span></label>
+          <input type="number" id="t_sale" placeholder="例如: 2000">
+        </div>
+        <div class="field-block">
+          <label class="field">取得成本 <span class="unit">萬</span></label>
+          <input type="number" id="t_cost" placeholder="例如: 1500">
+        </div>
+        <div class="field-block">
+          <label class="field">土地漲價總數額 <span class="unit">萬</span></label>
+          <input type="number" id="t_land" placeholder="參考土增稅單">
+        </div>
+        <div class="field-block">
+          <label class="field">取得相關費用 <span class="unit">萬</span></label>
+          <input type="number" id="t_related" placeholder="買時仲介、契稅等">
+        </div>
+      </div>
+
+      <label class="field">移轉費用扣除方式</label>
+      <div class="segmented" id="t_transferMethod">
+        <button class="active" data-v="preset">預設 3%（上限 30 萬）</button>
+        <button data-v="manual">手動輸入</button>
+      </div>
+      <div id="t_manualWrap" style="display:none;margin-top:10px;">
+        <input type="number" id="t_manualVal" placeholder="輸入移轉費用（萬）">
+      </div>
+      <div class="hint-box" id="t_transferHint">系統計算：$0（成交價 3%，上限 30 萬）</div>
+
+      <label class="field" style="margin-top:6px;">持有期間</label>
+      <div class="segmented" id="t_holding">
+        <button class="active" data-v="2">2 年內</button>
+        <button data-v="25">2-5 年</button>
+        <button data-v="510">5-10 年</button>
+        <button data-v="10">10 年以上</button>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="t-title">自用住宅滿 6 年優惠</div>
+          <div class="t-sub">400 萬免稅 + 超過部分 10%</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="t_selfuse"><span class="slider"></span></label>
+      </div>
+
+      <div class="result-hero">
+        <div class="r-label">房地合一稅</div>
+        <div class="r-value" id="t_result">—<small>萬</small></div>
+      </div>
+      <div class="detail-list">
+        <div class="detail-row"><span class="k">稅基</span><span class="v" id="t_base">— 萬</span></div>
+        <div class="detail-row"><span class="k">適用稅率</span><span class="v" id="t_rate">—</span></div>
+        <div class="detail-row"><span class="k">移轉費用</span><span class="v" id="t_transferOut">— 萬</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. 購屋能力 ========== -->
+  <section class="panel" id="panel-afford">
+    <div class="card">
+      <div class="card-head"><div class="card-bar"></div><h2>購屋能力</h2></div>
+      <div class="desc">從月收入反推可買總價（試算利率 2.3%）</div>
+
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">月收入 <span class="unit">萬</span></label>
+          <input type="number" id="a_income" placeholder="例如: 8">
+        </div>
+        <div class="field-block">
+          <label class="field">現有自備款 <span class="unit">萬</span></label>
+          <input type="number" id="a_down" placeholder="例如: 300">
+        </div>
+      </div>
+
+      <label class="field">負債比上限（月收占比）</label>
+      <div class="segmented" id="a_ratio">
+        <button class="active" data-v="0.33">保守 33%</button>
+        <button data-v="0.5">積極 50%</button>
+        <button data-v="0.6">緊繃 60%</button>
+      </div>
+
+      <label class="field" style="margin-top:14px;">貸款年限</label>
+      <div class="segmented" id="a_years">
+        <button data-v="20">20 年</button>
+        <button class="active" data-v="30">30 年</button>
+      </div>
+      <div class="hint-box">試算利率以 2.3% 估計</div>
+
+      <div class="result-hero">
+        <div class="r-label">建議房屋總價上限</div>
+        <div class="r-value" id="a_result">$—<small>萬</small></div>
+      </div>
+      <div class="detail-list">
+        <div class="detail-row"><span class="k">建議貸款金額</span><span class="v" id="a_loan">$— 萬</span></div>
+        <div class="detail-row"><span class="k">每月房貸支出</span><span class="v" id="a_monthly">$— 元</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3. 房貸試算 ========== -->
+  <section class="panel" id="panel-mortgage">
+    <div class="card">
+      <div class="card-head"><div class="card-bar"></div><h2>房貸試算</h2></div>
+      <div class="desc">本利均攤計算每月還款金額（支援寬限期）</div>
+
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">貸款金額 <span class="unit">萬</span></label>
+          <input type="number" id="m_amount" placeholder="例如: 1000">
+        </div>
+        <div class="field-block">
+          <label class="field">年利率 <span class="unit">%</span></label>
+          <input type="number" step="0.01" id="m_rate" placeholder="例如: 2.2">
+        </div>
+        <div class="field-block">
+          <label class="field">貸款期限 <span class="unit">年</span></label>
+          <input type="number" id="m_years" value="30">
+        </div>
+        <div class="field-block">
+          <label class="field">寬限期 <span class="unit">年</span></label>
+          <input type="number" id="m_grace" value="0">
+        </div>
+      </div>
+
+      <div class="result-hero">
+        <div class="r-label">每月應繳（本息攤還）</div>
+        <div class="r-value" id="m_result">$—</div>
+      </div>
+      <div class="detail-list">
+        <div class="detail-row"><span class="k">寬限期內每月（只繳利息）</span><span class="v" id="m_graceOut">$—</span></div>
+        <div class="detail-row"><span class="k">總利息支出</span><span class="v" id="m_interest">$—</span></div>
+        <div class="detail-row total"><span class="k">總還款金額</span><span class="v" id="m_total">$—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. 買賣雜費 ========== -->
+  <section class="panel" id="panel-fees">
+    <div class="card">
+      <div class="card-head"><div class="card-bar"></div><h2>買賣雜費</h2></div>
+      <div class="desc">買方 / 賣方雜費試算（概估值，實際以稅單與代書報價為準）</div>
+
+      <div class="field-block">
+        <label class="field">成交總價 <span class="unit">萬</span></label>
+        <input type="number" id="f_price" placeholder="例如: 1300">
+      </div>
+
+      <label class="field">您的身分</label>
+      <div class="segmented" id="f_identity">
+        <button class="active" data-v="buyer">買方 (Buyer)</button>
+        <button data-v="seller">賣方 (Seller)</button>
+      </div>
+
+      <div class="grid2" style="margin-top:16px;">
+        <div class="field-block">
+          <label class="field">房屋評定現值（選填）<span class="unit">萬</span></label>
+          <input type="number" id="f_houseValue" placeholder="留空則概估為總價15%">
+        </div>
+        <div class="field-block">
+          <label class="field">土地申報地價總額（選填）<span class="unit">萬</span></label>
+          <input type="number" id="f_landValue" placeholder="留空則概估為總價20%">
+        </div>
+      </div>
+
+      <div id="f_title" style="font-weight:700;margin:6px 0 10px;">買方預估雜項費用</div>
+
+      <div class="result-hero">
+        <div class="r-label">費用總計</div>
+        <div class="r-value" id="f_result">$—<small>萬</small></div>
+      </div>
+      <div class="detail-list" id="f_detail"></div>
+
+      <div class="note-box" style="margin-top:16px;">
+        【政府規費與其他成本說明】<br>
+        契稅：房屋評定現值 × 6%（買方負擔）<br>
+        印花稅：公定契約書上之房地總價 × 0.1%<br>
+        地政登記規費：（土地申報地價總額 + 房屋評定現值）× 0.1%<br>
+        書狀費：每張 80 元<br>
+        其他成本：代書費、開辦、手續費、產險（火災地震險）等概估值<br>
+        * 公部門費用依實際稅單金額為主，代書費依代書事務所為主
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5. 坪數換算 ========== -->
+  <section class="panel" id="panel-convert">
+    <div class="card">
+      <div class="card-head"><div class="card-bar"></div><h2>坪數換算</h2></div>
+      <div class="desc">坪 ⇄ 平方公尺</div>
+
+      <div class="note-box">換算公式　1 坪 = 3.30579 平方公尺　|　1 平方公尺 = 0.3025 坪</div>
+
+      <div class="conv-grid">
+        <div>
+          <label class="field">坪數</label>
+          <input type="number" id="c_ping" placeholder="0">
+        </div>
+        <div class="conv-arrow">⇄</div>
+        <div>
+          <label class="field">平方公尺 (m²)</label>
+          <input type="number" id="c_m2" placeholder="0">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 6. 車位拆算 ========== -->
+  <section class="panel" id="panel-parking">
+    <div class="card">
+      <div class="card-head"><div class="card-bar"></div><h2>車位拆算</h2></div>
+      <div class="desc">實價登錄或廣告單常包含車位價格與坪數，此功能可計算出「扣除車位後的真實房屋單價」</div>
+
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">房屋總價（含車位）<span class="unit">萬</span></label>
+          <input type="number" id="p_total" placeholder="例如: 2500">
+        </div>
+        <div class="field-block">
+          <label class="field">權狀總坪數（含車位）<span class="unit">坪</span></label>
+          <input type="number" id="p_area" placeholder="例如: 50">
+        </div>
+        <div class="field-block">
+          <label class="field">車位價格 <span class="unit">萬</span></label>
+          <input type="number" id="p_parkPrice" placeholder="例如: 200">
+        </div>
+        <div class="field-block">
+          <label class="field">車位坪數 <span class="unit">坪</span></label>
+          <input type="number" id="p_parkArea" placeholder="例如: 10">
+        </div>
+      </div>
+
+      <div class="result-hero">
+        <div class="r-label">扣除車位後的真實房屋單價</div>
+        <div class="r-value" id="p_result">—<small>萬/坪</small></div>
+      </div>
+      <div class="detail-list">
+        <div class="detail-row"><span class="k">房屋價格（扣車位）</span><span class="v" id="p_priceOut">— 萬</span></div>
+        <div class="detail-row"><span class="k">房屋坪數（扣車位）</span><span class="v" id="p_areaOut">— 坪</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 7. 賣方實拿速算 ========== -->
+  <section class="panel" id="panel-seller">
+    <div class="card">
+      <div class="card-head"><div class="card-bar"></div><h2>賣方實拿速算</h2></div>
+      <div class="desc">輸入欄位後即時計算，所有數字連動更新</div>
+
+      <div class="card-head" style="margin-top:6px;"><h2 style="font-size:15px;">基礎資訊</h2></div>
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">總坪數（含車位）<span class="unit">坪</span></label>
+          <input type="number" id="s_area" placeholder="例如: 50.23">
+        </div>
+        <div class="field-block">
+          <label class="field">車位坪數 <span class="unit">坪</span></label>
+          <input type="number" id="s_parkArea" placeholder="例如: 22.16">
+        </div>
+        <div class="field-block">
+          <label class="field">車位價格 <span class="unit">萬</span></label>
+          <input type="number" id="s_parkPrice" placeholder="例如: 180">
+        </div>
+      </div>
+
+      <div class="card-head"><h2 style="font-size:15px;">取得資訊（算稅用）</h2></div>
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">房屋取得價格 <span class="unit">萬，屋主當年買多少</span></label>
+          <input type="number" id="s_acqPrice" placeholder="例如: 1052">
+        </div>
+        <div class="field-block">
+          <label class="field">取得相關成本 <span class="unit">萬，仲、契、印、代</span></label>
+          <input type="number" id="s_acqCost" placeholder="例如: 13">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">前次移轉日期 <span class="unit">民國年</span></label>
+          <div class="date-row">
+            <select id="s_prevY"></select><select id="s_prevM"></select><select id="s_prevD"></select>
+          </div>
+        </div>
+        <div class="field-block">
+          <label class="field">本次預計交易日期 <span class="unit">民國年</span></label>
+          <div class="date-row">
+            <select id="s_curY"></select><select id="s_curM"></select><select id="s_curD"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="t-title">自用住宅滿 6 年優惠</div>
+          <div class="t-sub">勾選 → 免稅額 400 萬、超過部分 10% 稅率</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="s_selfuse"><span class="slider"></span></label>
+      </div>
+      <div class="hint-box" id="s_holdingHint">請填寫兩個日期 → 自動判定持有期間與稅率</div>
+
+      <div class="card-head"><h2 style="font-size:15px;">手動輸入項目</h2></div>
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">土增稅 <span class="unit">萬，依稅單</span></label>
+          <input type="number" id="s_landTax" placeholder="例如: 1.6">
+        </div>
+        <div class="field-block">
+          <label class="field">剩餘貸款餘額 <span class="unit">萬，要還銀行的</span></label>
+          <input type="number" id="s_remainLoan" placeholder="例如: 840">
+        </div>
+      </div>
+
+      <div class="card-head"><h2 style="font-size:15px;">服務費計算方式</h2></div>
+      <div class="segmented" id="s_feeMethod">
+        <button class="active" data-v="preset">預設 4%</button>
+        <button data-v="manual">手動輸入</button>
+      </div>
+      <div id="s_feeManualWrap" style="display:none;margin-top:10px;">
+        <input type="number" id="s_feeManualVal" placeholder="輸入服務費（萬）">
+      </div>
+      <div class="hint-box">服務費 = 成交總價 × 4%</div>
+
+      <div class="card-head"><h2 style="font-size:15px;">房地合一可認列移轉費用</h2></div>
+      <div class="segmented" id="s_transferMethod">
+        <button class="active" data-v="same">同服務費</button>
+        <button data-v="manual">手動輸入</button>
+        <button data-v="preset3">3% 上限30萬</button>
+      </div>
+      <div id="s_transferManualWrap" style="display:none;margin-top:10px;">
+        <input type="number" id="s_transferManualVal" placeholder="輸入可認列移轉費用（萬）">
+      </div>
+      <div class="hint-box" id="s_transferHint">可認列移轉費用 = 同服務費金額</div>
+
+      <div class="card-head"><h2 style="font-size:15px;">想賣的價格</h2></div>
+      <div class="desc" style="margin-left:0;">直接輸入總價或單價，另一欄會自動算出</div>
+      <div class="grid2">
+        <div class="field-block">
+          <label class="field">想賣的總價 <span class="unit">萬</span></label>
+          <input type="number" id="s_totalPrice" placeholder="例如: 1585">
+        </div>
+        <div class="field-block">
+          <label class="field">房屋單價 <span class="unit">萬/坪，已扣車位</span></label>
+          <input type="number" id="s_unitPrice" placeholder="例如: 50.05">
+        </div>
+      </div>
+
+      <div class="result-hero" style="background:linear-gradient(155deg,#F3E7CE,#EAD8AC);color:var(--ink);">
+        <div class="r-label" style="color:var(--accent-dark);">房屋單價（談價用）</div>
+        <div class="r-value" id="s_unitOut" style="color:var(--ink);">—<small>萬/坪</small></div>
+      </div>
+      <div class="detail-list" style="margin-bottom:16px;">
+        <div class="detail-row"><span class="k">房地合一稅</span><span class="v" id="s_taxOut">— 萬</span></div>
+      </div>
+
+      <div class="result-hero">
+        <div class="r-label">屋主實拿（扣全部費用 + 稅 + 貸款）</div>
+        <div class="r-value" id="s_netOut">—<small>萬</small></div>
+      </div>
+
+      <div class="detail-list">
+        <div class="detail-row"><span class="k">代書費（潤筆）</span><span class="v">0.10 萬</span></div>
+        <div class="detail-row"><span class="k">實價登錄費</span><span class="v">0.20 萬</span></div>
+        <div class="detail-row"><span class="k">履保費（成交價 × 萬分之三）</span><span class="v" id="s_insureOut">— 萬</span></div>
+        <div class="detail-row"><span class="k">服務費（成交價 × 4%）</span><span class="v" id="s_feeOut">— 萬</span></div>
+        <div class="detail-row"><span class="k">塗銷費 + 稅籍資料</span><span class="v">0.60 萬</span></div>
+        <div class="detail-row"><span class="k">土增稅</span><span class="v" id="s_landTaxOut">— 萬</span></div>
+        <div class="detail-row"><span class="k">房地合一稅</span><span class="v" id="s_houseTaxOut">— 萬</span></div>
+        <div class="detail-row"><span class="k">剩餘貸款</span><span class="v" id="s_loanOut">— 萬</span></div>
+        <div class="detail-row total"><span class="k">合計扣除</span><span class="v" id="s_sumOut">— 萬</span></div>
+      </div>
+
+      <button class="btn-primary" style="margin-top:18px;" onclick="window.print()">🖨 列印 / 存 PDF 給客戶</button>
+
+      <div class="card" style="margin-top:18px;background:#FCFBF8;">
+        <div style="font-weight:700;margin-bottom:4px;">🔁 反推賣拿：屋主說「我要拿 ___ 萬」</div>
+        <div class="desc" style="margin:0 0 12px;">輸入屋主想賣拿的金額，系統反推總價與單價該掛多少（其他欄位需先填好）</div>
+        <input type="number" id="s_reverseTarget" placeholder="例如：屋主想拿 600 萬">
+        <div class="hint-box" id="s_reverseResult" style="margin-top:12px;">請先填好上方基礎資訊，再輸入這裡</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="site-foot">© 2026 李哲銓 專業房仲 萬能房產計算機｜僅供參考，實際金額以銀行/政府核定為準</div>
+</div>
+
+<div class="footbar">
+  <a class="btn-line" href="https://line.me/ti/p/d2ZPpgJLt4" target="_blank" rel="noopener">💬 LINE 跟哲銓諮詢</a>
+  <a class="btn-call" href="tel:0989734149">📞 直接打電話給哲銓</a>
+</div>
+
+<script>
+/* ---------- utils ---------- */
+function fmt(n, d=1){
+  if(n===null || n===undefined || isNaN(n)) return "—";
+  return n.toLocaleString('zh-TW', {maximumFractionDigits:d, minimumFractionDigits:0});
+}
+function num(id){
+  const v = parseFloat(document.getElementById(id).value);
+  return isNaN(v) ? 0 : v;
+}
+function hasVal(id){
+  const v = document.getElementById(id).value;
+  return v !== "" && v !== null && !isNaN(parseFloat(v));
+}
+function setText(id, txt){ document.getElementById(id).textContent = txt; }
+
+/* ---------- tab nav ---------- */
+document.querySelectorAll('#tabNav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#tabNav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* generic segmented control helper */
+function bindSegmented(containerId, onChange){
+  const container = document.getElementById(containerId);
+  container.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      container.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      onChange(btn.dataset.v);
+    });
+  });
+}
+function segVal(containerId){
+  return document.querySelector('#'+containerId+' button.active').dataset.v;
+}
+
+/* ======================================================
+   1. 房地合一稅
+====================================================== */
+function taxRateByHolding(v){
+  if(v==='2') return 0.45;
+  if(v==='25') return 0.35;
+  if(v==='510') return 0.20;
+  return 0.15;
+}
+function holdingLabel(v){
+  if(v==='2') return '2 年內（45%）';
+  if(v==='25') return '2-5 年（35%）';
+  if(v==='510') return '5-10 年（20%）';
+  return '10 年以上（15%）';
+}
+function calcHouseLandTax(sale, cost, land, related, transferFee, selfUse, holdingV){
+  let base = sale - cost - land - related - transferFee;
+  if(base < 0) base = 0;
+  let rateLabel, tax;
+  if(selfUse){
+    if(base <= 400){ tax = 0; rateLabel = '自用優惠：400萬以下免稅'; }
+    else { tax = (base-400)*0.10; rateLabel = '自用優惠：超過部分 10%'; }
+  } else {
+    const r = taxRateByHolding(holdingV);
+    tax = base * r;
+    rateLabel = holdingLabel(holdingV);
+  }
+  return {base, tax, rateLabel};
+}
+
+function updateTax(){
+  const sale = num('t_sale');
+  const cost = num('t_cost');
+  const land = num('t_land');
+  const related = num('t_related');
+  const method = segVal('t_transferMethod');
+  let transferFee;
+  if(method==='preset'){
+    transferFee = Math.min(sale*0.03, 30);
+    setText('t_transferHint', `系統計算：${fmt(transferFee)} 萬（成交價 3%，上限 30 萬）`);
+  } else {
+    transferFee = num('t_manualVal');
+    setText('t_transferHint', '使用手動輸入金額');
+  }
+  const selfUse = document.getElementById('t_selfuse').checked;
+  const holdingV = segVal('t_holding');
+  const {base, tax, rateLabel} = calcHouseLandTax(sale, cost, land, related, transferFee, selfUse, holdingV);
+
+  if(sale===0 && cost===0){
+    setText('t_result','—'); setText('t_base','— 萬'); setText('t_rate','—'); setText('t_transferOut','— 萬');
+    return;
+  }
+  document.getElementById('t_result').innerHTML = fmt(tax)+'<small>萬</small>';
+  setText('t_base', fmt(base)+' 萬');
+  setText('t_rate', rateLabel);
+  setText('t_transferOut', fmt(transferFee)+' 萬');
+}
+['t_sale','t_cost','t_land','t_related','t_manualVal'].forEach(id=>document.getElementById(id).addEventListener('input', updateTax));
+document.getElementById('t_selfuse').addEventListener('change', updateTax);
+bindSegmented('t_transferMethod', v=>{
+  document.getElementById('t_manualWrap').style.display = v==='manual' ? 'block':'none';
+  updateTax();
+});
+bindSegmented('t_holding', updateTax);
+
+/* ======================================================
+   2. 購屋能力
+====================================================== */
+function updateAfford(){
+  const income = num('a_income') * 10000;
+  const down = num('a_down');
+  const ratio = parseFloat(segVal('a_ratio'));
+  const years = parseInt(segVal('a_years'));
+  const monthlyPay = income * ratio;
+  const annualRate = 0.023;
+  const r = annualRate/12;
+  const n = years*12;
+  let loan = 0;
+  if(monthlyPay>0){
+    loan = monthlyPay * (1 - Math.pow(1+r, -n)) / r;
+  }
+  const loanWan = loan/10000;
+  const totalPrice = loanWan + down;
+
+  if(income===0){
+    setText('a_result','$—'); setText('a_loan','$— 萬'); setText('a_monthly','$— 元');
+    return;
+  }
+  document.getElementById('a_result').innerHTML = '$'+fmt(totalPrice,0)+'<small>萬</small>';
+  setText('a_loan', '$'+fmt(loanWan,0)+' 萬');
+  setText('a_monthly', '$'+fmt(monthlyPay,0)+' 元');
+}
+['a_income','a_down'].forEach(id=>document.getElementById(id).addEventListener('input', updateAfford));
+bindSegmented('a_ratio', updateAfford);
+bindSegmented('a_years', updateAfford);
+
+/* ======================================================
+   3. 房貸試算
+====================================================== */
+function updateMortgage(){
+  const amount = num('m_amount')*10000;
+  const annualRate = num('m_rate')/100;
+  const years = num('m_years')||30;
+  const grace = num('m_grace')||0;
+  const r = annualRate/12;
+  const n = years*12;
+  const g = Math.min(grace*12, n);
+  const remain = n-g;
+
+  if(amount===0 || annualRate===0){
+    setText('m_result','$—'); setText('m_graceOut','$—'); setText('m_interest','$—'); setText('m_total','$—');
+    return;
+  }
+  const graceMonthly = amount*r;
+  let normalMonthly = 0;
+  if(remain>0){
+    normalMonthly = r===0 ? amount/remain : amount * r*Math.pow(1+r,remain) / (Math.pow(1+r,remain)-1);
+  }
+  const totalPaid = g*graceMonthly + remain*normalMonthly;
+  const totalInterest = totalPaid - amount;
+
+  setText('m_result', '$'+fmt(normalMonthly,0));
+  setText('m_graceOut', g>0 ? '$'+fmt(graceMonthly,0) : '—（無寬限期）');
+  setText('m_interest', '$'+fmt(totalInterest,0));
+  setText('m_total', '$'+fmt(totalPaid,0));
+}
+['m_amount','m_rate','m_years','m_grace'].forEach(id=>document.getElementById(id).addEventListener('input', updateMortgage));
+
+/* ======================================================
+   4. 買賣雜費
+====================================================== */
+function updateFees(){
+  const price = num('f_price');
+  const identity = segVal('f_identity');
+  document.getElementById('f_title').textContent = identity==='buyer' ? '買方預估雜項費用' : '賣方預估雜項費用';
+  const houseValue = hasVal('f_houseValue') ? num('f_houseValue') : price*0.15;
+  const landValue = hasVal('f_landValue') ? num('f_landValue') : price*0.20;
+
+  const detailEl = document.getElementById('f_detail');
+  if(price===0){
+    document.getElementById('f_result').innerHTML='$—<small>萬</small>';
+    detailEl.innerHTML='';
+    return;
+  }
+
+  let rows = [];
+  let total = 0;
+  if(identity==='buyer'){
+    const deedTax = houseValue*0.06;
+    const stampTax = price*0.001;
+    const regFee = (landValue+houseValue)*0.001;
+    const docFee = 0.016; // 80*2 元 -> 萬
+    const misc = 2.0; // 代書、開辦、手續費、產險 概估
+    rows = [
+      ['契稅（房屋評定現值×6%）', deedTax],
+      ['印花稅（房地總價×0.1%）', stampTax],
+      ['地政登記規費', regFee],
+      ['書狀費', docFee],
+      ['代書/開辦/產險等（概估）', misc],
+    ];
+    total = deedTax+stampTax+regFee+docFee+misc;
+  } else {
+    const stampTax = price*0.001;
+    const regFee = landValue*0.001;
+    const misc = 1.0; // 代書、塗銷等
+    rows = [
+      ['印花稅（契約書 0.1%）', stampTax],
+      ['地政規費（塗銷等）', regFee],
+      ['代書費等（概估）', misc],
+      ['※ 土地增值稅另計，請至「房地合一」頁試算', null],
+    ];
+    total = stampTax+regFee+misc;
+  }
+  document.getElementById('f_result').innerHTML = '$'+fmt(total,1)+'<small>萬</small>';
+  detailEl.innerHTML = rows.map(([k,v])=>{
+    if(v===null) return `<div class="detail-row"><span class="k" style="color:var(--accent-dark);">${k}</span></div>`;
+    return `<div class="detail-row"><span class="k">${k}</span><span class="v">${fmt(v,2)} 萬</span></div>`;
+  }).join('');
+}
+document.getElementById('f_price').addEventListener('input', updateFees);
+document.getElementById('f_houseValue').addEventListener('input', updateFees);
+document.getElementById('f_landValue').addEventListener('input', updateFees);
+bindSegmented('f_identity', updateFees);
+
+/* ======================================================
+   5. 坪數換算
+====================================================== */
+const PING_TO_M2 = 3.30579;
+let convLock = false;
+document.getElementById('c_ping').addEventListener('input', function(){
+  if(convLock) return; convLock = true;
+  const v = parseFloat(this.value);
+  document.getElementById('c_m2').value = isNaN(v) ? '' : fmt(v*PING_TO_M2, 4);
+  convLock = false;
+});
+document.getElementById('c_m2').addEventListener('input', function(){
+  if(convLock) return; convLock = true;
+  const v = parseFloat(this.value);
+  document.getElementById('c_ping').value = isNaN(v) ? '' : fmt(v/PING_TO_M2, 4);
+  convLock = false;
+});
+
+/* ======================================================
+   6. 車位拆算
+====================================================== */
+function updateParking(){
+  const total = num('p_total');
+  const area = num('p_area');
+  const parkPrice = num('p_parkPrice');
+  const parkArea = num('p_parkArea');
+  const netPrice = total - parkPrice;
+  const netArea = area - parkArea;
+  const unit = netArea>0 ? netPrice/netArea : NaN;
+
+  if(total===0 && area===0){
+    document.getElementById('p_result').innerHTML='—<small>萬/坪</small>';
+    setText('p_priceOut','— 萬'); setText('p_areaOut','— 坪');
+    return;
+  }
+  document.getElementById('p_result').innerHTML = fmt(unit,2)+'<small>萬/坪</small>';
+  setText('p_priceOut', fmt(netPrice,1)+' 萬');
+  setText('p_areaOut', fmt(netArea,2)+' 坪');
+}
+['p_total','p_area','p_parkPrice','p_parkArea'].forEach(id=>document.getElementById(id).addEventListener('input', updateParking));
+
+/* ======================================================
+   7. 賣方實拿速算
+====================================================== */
+// populate 民國 date selects
+function fillDateSelects(prefix){
+  const y = document.getElementById(prefix+'Y');
+  const m = document.getElementById(prefix+'M');
+  const d = document.getElementById(prefix+'D');
+  let opts = '<option value="">年</option>';
+  for(let i=130;i>=70;i--) opts += `<option value="${i}">${i} 年</option>`;
+  y.innerHTML = opts;
+  let optsM = '<option value="">月</option>';
+  for(let i=1;i<=12;i++) optsM += `<option value="${i}">${i} 月</option>`;
+  m.innerHTML = optsM;
+  let optsD = '<option value="">日</option>';
+  for(let i=1;i<=31;i++) optsD += `<option value="${i}">${i} 日</option>`;
+  d.innerHTML = optsD;
+}
+fillDateSelects('s_prev');
+fillDateSelects('s_cur');
+// default current date to today (roughly)
+(function(){
+  const today = new Date();
+  const rocYear = today.getFullYear()-1911;
+  document.getElementById('s_curY').value = rocYear;
+  document.getElementById('s_curM').value = today.getMonth()+1;
+  document.getElementById('s_curD').value = today.getDate();
+})();
+
+function rocDate(prefix){
+  const y = document.getElementById(prefix+'Y').value;
+  const m = document.getElementById(prefix+'M').value;
+  const d = document.getElementById(prefix+'D').value;
+  if(!y||!m||!d) return null;
+  return new Date(parseInt(y)+1911, parseInt(m)-1, parseInt(d));
+}
+function holdingFromDates(prevD, curD){
+  if(!prevD || !curD) return null;
+  const diffYears = (curD - prevD) / (1000*3600*24*365.25);
+  if(diffYears < 0) return null;
+  if(diffYears <= 2) return '2';
+  if(diffYears <= 5) return '25';
+  if(diffYears <= 10) return '510';
+  return '10';
+}
+
+function computeSellerNet(totalPrice, ctx){
+  // ctx: {netArea, parkPrice, acqPrice, acqCost, holdingV, selfUse, landTax, remainLoan, feeMethod, feeManual, transferMethod, transferManual}
+  const serviceFee = ctx.feeMethod==='preset' ? totalPrice*0.04 : ctx.feeManual;
+  let transferFeeForTax;
+  if(ctx.transferMethod==='same') transferFeeForTax = serviceFee;
+  else if(ctx.transferMethod==='preset3') transferFeeForTax = Math.min(totalPrice*0.03, 30);
+  else transferFeeForTax = ctx.transferManual;
+
+  const {tax: houseLandTax} = calcHouseLandTax(totalPrice, ctx.acqPrice, 0, ctx.acqCost, transferFeeForTax, ctx.selfUse, ctx.holdingV||'25');
+
+  const scribeFee = 0.10;
+  const registryFee = 0.20;
+  const insureFee = totalPrice * 3/10000;
+  const cancelFee = 0.60;
+  const landTax = ctx.landTax;
+  const remainLoan = ctx.remainLoan;
+
+  const sum = scribeFee+registryFee+insureFee+serviceFee+cancelFee+landTax+houseLandTax+remainLoan;
+  const net = totalPrice - sum;
+
+  return {serviceFee, houseLandTax, scribeFee, registryFee, insureFee, cancelFee, landTax, remainLoan, sum, net};
+}
+
+function updateSeller(){
+  const area = num('s_area');
+  const parkArea = num('s_parkArea');
+  const parkPrice = num('s_parkPrice');
+  const netArea = area - parkArea;
+
+  const acqPrice = num('s_acqPrice');
+  const acqCost = num('s_acqCost');
+
+  const prevD = rocDate('s_prev');
+  const curD = rocDate('s_cur');
+  const autoHolding = holdingFromDates(prevD, curD);
+  if(autoHolding){
+    setText('s_holdingHint', '持有期間：'+holdingLabel(autoHolding)+'（依日期自動判定）');
+  } else {
+    setText('s_holdingHint', '請填寫兩個日期 → 自動判定持有期間與稅率（目前預設 2-5 年）');
+  }
+  const holdingV = autoHolding || '25';
+  const selfUse = document.getElementById('s_selfuse').checked;
+
+  const landTax = num('s_landTax');
+  const remainLoan = num('s_remainLoan');
+
+  const feeMethod = segVal('s_feeMethod');
+  const feeManual = num('s_feeManualVal');
+  if(feeMethod==='preset'){
+    document.querySelector('#panel-seller .hint-box').textContent = '服務費 = 成交總價 × 4%';
+  }
+
+  const transferMethod = segVal('s_transferMethod');
+  const transferManual = num('s_transferManualVal');
+  let transferHintTxt = '可認列移轉費用 = 同服務費金額';
+  if(transferMethod==='manual') transferHintTxt = '使用手動輸入金額';
+  if(transferMethod==='preset3') transferHintTxt = '可認列移轉費用 = 成交價 3%，上限 30 萬';
+  setText('s_transferHint', transferHintTxt);
+
+  const ctx = {netArea, parkPrice, acqPrice, acqCost, holdingV, selfUse, landTax, remainLoan, feeMethod, feeManual, transferMethod, transferManual};
+
+  // bidirectional total price <-> unit price
+  const totalInput = document.getElementById('s_totalPrice');
+  const unitInput = document.getElementById('s_unitPrice');
+  let totalPrice = parseFloat(totalInput.value);
+  let unitPrice = parseFloat(unitInput.value);
+
+  if(window._sellerLastEdited === 'unit' && !isNaN(unitPrice) && netArea>0){
+    totalPrice = unitPrice*netArea + parkPrice;
+    totalInput.value = fmt(totalPrice,1);
+  } else if(!isNaN(totalPrice) && netArea>0){
+    unitPrice = (totalPrice-parkPrice)/netArea;
+    unitInput.value = fmt(unitPrice,2);
+  }
+
+  if(isNaN(totalPrice) || netArea<=0){
+    setText('s_unitOut','—'); setText('s_taxOut','— 萬'); setText('s_netOut','—');
+    setText('s_insureOut','— 萬'); setText('s_feeOut','— 萬'); setText('s_landTaxOut','— 萬');
+    setText('s_houseTaxOut','— 萬'); setText('s_loanOut','— 萬'); setText('s_sumOut','— 萬');
+    setText('s_reverseResult','請先填好上方基礎資訊，再輸入這裡');
+    return;
+  }
+
+  const r = computeSellerNet(totalPrice, ctx);
+  document.getElementById('s_unitOut').innerHTML = fmt((totalPrice-parkPrice)/netArea,2)+'<small>萬/坪</small>';
+  setText('s_taxOut', fmt(r.houseLandTax,2)+' 萬');
+  document.getElementById('s_netOut').innerHTML = fmt(r.net,1)+'<small>萬</small>';
+  setText('s_insureOut', fmt(r.insureFee,2)+' 萬');
+  setText('s_feeOut', fmt(r.serviceFee,2)+' 萬');
+  setText('s_landTaxOut', fmt(r.landTax,2)+' 萬');
+  setText('s_houseTaxOut', fmt(r.houseLandTax,2)+' 萬');
+  setText('s_loanOut', fmt(r.remainLoan,2)+' 萬');
+  setText('s_sumOut', fmt(r.sum,2)+' 萬');
+
+  // reverse solve
+  const target = parseFloat(document.getElementById('s_reverseTarget').value);
+  if(!isNaN(target) && netArea>0){
+    let lo=0, hi=200000;
+    for(let i=0;i<60;i++){
+      const mid = (lo+hi)/2;
+      const rr = computeSellerNet(mid, ctx);
+      if(rr.net < target) lo = mid; else hi = mid;
+    }
+    const solvedTotal = (lo+hi)/2;
+    const solvedUnit = (solvedTotal-parkPrice)/netArea;
+    setText('s_reverseResult', `想拿 ${fmt(target,0)} 萬 → 總價需約掛 ${fmt(solvedTotal,1)} 萬（單價約 ${fmt(solvedUnit,2)} 萬/坪）`);
+  } else {
+    setText('s_reverseResult','請先填好上方基礎資訊，再輸入這裡');
+  }
+}
+
+['s_area','s_parkArea','s_parkPrice','s_acqPrice','s_acqCost','s_landTax','s_remainLoan',
+ 'sFeeManualVal','s_feeManualVal','s_transferManualVal','s_reverseTarget']
+ .forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', updateSeller); });
+
+['s_prevY','s_prevM','s_prevD','s_curY','s_curM','s_curD'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', updateSeller);
+});
+document.getElementById('s_selfuse').addEventListener('change', updateSeller);
+
+document.getElementById('s_totalPrice').addEventListener('input', ()=>{ window._sellerLastEdited='total'; updateSeller(); });
+document.getElementById('s_unitPrice').addEventListener('input', ()=>{ window._sellerLastEdited='unit'; updateSeller(); });
+
+bindSegmented('s_feeMethod', v=>{
+  document.getElementById('s_feeManualWrap').style.display = v==='manual' ? 'block':'none';
+  updateSeller();
+});
+bindSegmented('s_transferMethod', v=>{
+  document.getElementById('s_transferManualWrap').style.display = v==='manual' ? 'block':'none';
+  updateSeller();
+});
+
+/* init */
+updateTax();
+updateAfford();
+updateMortgage();
+updateFees();
+updateParking();
+updateSeller();
+</script>
+</body>
+</html>
